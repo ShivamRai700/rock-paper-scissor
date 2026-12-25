@@ -1,4 +1,10 @@
-console.log(`WELCOME TO THE ROCK-PAPER-SCISSORS GAME !!!`);
+const buttonList = document.querySelectorAll(".choice");
+const div = document.querySelector(".result");
+const startGame = document.querySelector("#startGame");
+
+let humanScore = 0;
+let computerScore = 0;
+let isGameActive = false;
 
 function getComputerChoice() {
   let randNum = Math.floor(Math.random() * 100) + 1;
@@ -11,67 +17,56 @@ function getComputerChoice() {
   }
 }
 
-function getHumanChoice() {
-  let humanChoice = prompt("What is your choice ?");
-
-  if (!humanChoice) {
-    console.log("Please enter valid choice!");
-    return;
+function playRound(humanChoice, computerChoice) {
+  if (humanChoice === computerChoice) {
+    return "Tie";
+  } else if (
+    (humanChoice === "rock" && computerChoice === "scissors") ||
+    (humanChoice === "paper" && computerChoice === "rock") ||
+    (humanChoice === "scissors" && computerChoice === "paper")
+  ) {
+    ++humanScore;
+    return `You Win`;
+  } else {
+    ++computerScore;
+    return `You Lose`;
   }
-
-  return humanChoice.toLowerCase();
 }
 
 function playGame() {
-  let humanScore = 0;
-  let computerScore = 0;
-
-  function playRound(humanChoice, computerChoice) {
-    if (humanChoice === "rock" && computerChoice === "scissors") {
-      console.log("You win! Rock beats Scissors");
-      humanScore++;
-      return;
-    } else if (humanChoice === "rock" && computerChoice === "paper") {
-      console.log("You lose! Paper beats Rock");
-      computerScore++;
-      return;
-    } else if (humanChoice === "paper" && computerChoice === "rock") {
-      console.log("You win! Paper beats Rock");
-      humanScore++;
-      return;
-    } else if (humanChoice === "paper" && computerChoice === "scissors") {
-      console.log("You lose! Scissors beat Paper");
-      computerScore++;
-      return;
-    } else if (humanChoice === "scissors" && computerChoice === "rock") {
-      console.log("You lose! Rock beats scissors");
-      humanScore++;
-      return;
-    } else if (humanChoice === "scissors" && computerChoice === "paper") {
-      console.log("You win! Scissors beat Paper");
-      computerScore++;
-      return;
-    } else if (humanChoice === computerChoice) {
-      console.log("Tie!");
-      return;
-    }
-  }
-
-  playRound(getHumanChoice(), getComputerChoice());
-  playRound(getHumanChoice(), getComputerChoice());
-  playRound(getHumanChoice(), getComputerChoice());
-  playRound(getHumanChoice(), getComputerChoice());
-  playRound(getHumanChoice(), getComputerChoice());
-
-  if (humanScore > computerScore) {
-    console.log(`Your score : ${humanScore}
-computer score : ${computerScore}
-You win!!`);
-  } else if (computerScore > humanScore) {
-    console.log(`Your score : ${humanScore}
-computer score : ${computerScore}
-You lose!!`);
-  }
+  humanScore = 0;
+  computerScore = 0;
+  isGameActive = true;
+  div.innerHTML = `<p style="font-size:20px;"><strong>Game Started, start choosing</strong></p>`;
 }
 
-playGame();
+buttonList.forEach((button) => {
+  button.addEventListener("click", (e) => {
+    if (!isGameActive || humanScore == 5 || computerScore == 5) {
+      return;
+    }
+
+    let comp = getComputerChoice();
+    let roundStatus = playRound(e.target.textContent.toLowerCase(), comp);
+
+    if (humanScore == 5) {
+      isGameActive = false;
+      div.innerHTML = `<p><strong>You Win !!</strong></p>
+<p><strong>Final score : You : ${humanScore} , computer : ${computerScore}</strong></p>`;
+      return;
+    } else if (computerScore == 5) {
+      isGameActive = false;
+      div.innerHTML = `<p><strong>Computer Wins ! You lose!</strong></p>
+<p><strong>Final score : You : ${humanScore} , computer : ${computerScore}</strong></p>`;
+      return;
+    }
+
+    div.innerHTML = `
+<p><strong>${roundStatus}</strong></p>
+<p><strong> You : ${button.textContent.toLowerCase()} , Computer : ${comp} </strong></p>
+<p><strong>Your score : ${humanScore}</strong></p>
+<p><strong>Computer Score : ${computerScore}</strong></p>`;
+  });
+});
+
+startGame.addEventListener("click", playGame);
